@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL 2026 Schedule & Results</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f1a; color: #eee; }
+
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 24px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid #f5a623;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  header h1 { font-size: 2rem; color: #f5a623; letter-spacing: 1px; }
+  header .subtitle { color: #aaa; font-size: 0.85rem; margin-top: 4px; }
+  .updated { color: #666; font-size: 0.8rem; text-align: right; }
+
+  .tabs {
+    display: flex; gap: 0;
+    background: #16213e;
+    border-bottom: 2px solid #0f3460;
+    padding: 0 32px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tab {
+    padding: 14px 28px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #888;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .tab:hover { color: #f5a623; }
+  .tab.active { color: #f5a623; border-bottom-color: #f5a623; }
+  .tab .count {
+    background: #0f3460; color: #f5a623;
+    border-radius: 12px; padding: 2px 8px;
+    font-size: 0.78rem; margin-left: 8px;
+  }
+
+  .section { display: none; padding: 24px 32px; }
+  .section.active { display: block; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #2a2a4a;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .card.completed { border-left: 4px solid #27ae60; }
+  .card.upcoming  { border-left: 4px solid #3498db; }
+  .card.live      { border-left: 4px solid #e74c3c; animation: pulse 1.5s infinite; }
+  .card.no-result { border-left: 4px solid #888; }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(231,76,60,0); }
+  }
+
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .match-num { font-size: 0.8rem; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .tag-completed { background: #1a4a2a; color: #27ae60; }
+  .tag-upcoming  { background: #1a2a4a; color: #3498db; }
+  .tag-live      { background: #4a1a1a; color: #e74c3c; }
+  .tag-no-result { background: #2a2a2a; color: #888; }
+
+  .teams {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .team { flex: 1; font-size: 0.9rem; color: #ddd; }
+  .vs { color: #555; font-weight: 700; font-size: 0.8rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    margin-right: 4px;
+  }
+
+  .score {
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: #f5a623;
+    background: #0f0f1a;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-size: 0.78rem; color: #666;
+    margin-bottom: 8px;
+  }
+  .meta span { display: flex; align-items: center; gap: 4px; }
+
+  .result-line {
+    font-size: 0.82rem;
+    color: #aaa;
+    border-top: 1px solid #2a2a4a;
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+  .result-line strong { color: #e8e8e8; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #444;
+    font-size: 0.78rem;
+    border-top: 1px solid #1a1a2e;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>&#127951; IPL 2026</h1>
+    <div class="subtitle">Indian Premier League &bull; Schedule &amp; Results</div>
+  </div>
+  <div class="updated">Data from Cricbuzz<br>Updated: 16 May 2026, 09:52 AM</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('completed')">
+    Completed <span class="count">59</span>
+  </div>
+  <div class="tab" onclick="showTab('upcoming')">
+    Upcoming <span class="count">15</span>
+  </div>
+</div>
+
+<div id="completed" class="section active">
+  <div class="grid">
+    
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">1st Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">201/9 (20)  &nbsp;|&nbsp;  203/4 (15.4)</div>
+  <div class="meta">
+    <span>&#128197; 28 Mar 2026, 07:30 PM IST</span>
+    <span>&#127960; M.Chinnaswamy Stadium, Bengaluru</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">2nd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">220/4 (20)  &nbsp;|&nbsp;  224/4 (19.1)</div>
+  <div class="meta">
+    <span>&#128197; 29 Mar 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Mumbai Indians won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">3rd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  <div class="score">127 (19.4)  &nbsp;|&nbsp;  128/2 (12.1)</div>
+  <div class="meta">
+    <span>&#128197; 30 Mar 2026, 07:30 PM IST</span>
+    <span>&#127960; Barsapara Cricket Stadium, Guwahati</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 8 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">4th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">162/6 (20)  &nbsp;|&nbsp;  165/7 (19.1)</div>
+  <div class="meta">
+    <span>&#128197; 31 Mar 2026, 07:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 3 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">5th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">141 (18.4)  &nbsp;|&nbsp;  145/4 (17.1)</div>
+  <div class="meta">
+    <span>&#128197; 01 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>Delhi Capitals won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">6th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+  </div>
+  <div class="score">226/8 (20)  &nbsp;|&nbsp;  161 (16)</div>
+  <div class="meta">
+    <span>&#128197; 02 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 65 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">7th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">209/5 (20)  &nbsp;|&nbsp;  210/5 (18.4)</div>
+  <div class="meta">
+    <span>&#128197; 03 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">8th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">162/6 (20)  &nbsp;|&nbsp;  164/4 (18.1)</div>
+  <div class="meta">
+    <span>&#128197; 04 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Delhi Capitals won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">9th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">210/6 (20)  &nbsp;|&nbsp;  204/8 (20)</div>
+  <div class="meta">
+    <span>&#128197; 04 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 6 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">10th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">156/9 (20)  &nbsp;|&nbsp;  160/5 (19.5)</div>
+  <div class="meta">
+    <span>&#128197; 05 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Lucknow Super Giants won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">11th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  <div class="score">250/3 (20)  &nbsp;|&nbsp;  207 (19.4)</div>
+  <div class="meta">
+    <span>&#128197; 05 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; M.Chinnaswamy Stadium, Bengaluru</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 43 runs</strong></div>
+</div>
+<div class="card no-result">
+  <div class="card-header">
+    <span class="match-num">12th Match</span>
+    <span class="tag tag-no-result">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">25/2 (3.4)</div>
+  <div class="meta">
+    <span>&#128197; 06 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Result: <strong>No result (due to rain)</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">13th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">150/3 (11)  &nbsp;|&nbsp;  123/9 (11)</div>
+  <div class="meta">
+    <span>&#128197; 07 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Barsapara Cricket Stadium, Guwahati</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 27 runs  -  11 overs game due to rain</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">14th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">210/4 (20)  &nbsp;|&nbsp;  209/8 (20)</div>
+  <div class="meta">
+    <span>&#128197; 08 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 1 run</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">15th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">181/4 (20)  &nbsp;|&nbsp;  182/7 (20)</div>
+  <div class="meta">
+    <span>&#128197; 09 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Result: <strong>Lucknow Super Giants won by 3 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">16th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  <div class="score">201/8 (20)  &nbsp;|&nbsp;  202/4 (18)</div>
+  <div class="meta">
+    <span>&#128197; 10 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Barsapara Cricket Stadium, Guwahati</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">17th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">219/6 (20)  &nbsp;|&nbsp;  223/4 (18.5)</div>
+  <div class="meta">
+    <span>&#128197; 11 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">18th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">212/2 (20)  &nbsp;|&nbsp;  189 (20)</div>
+  <div class="meta">
+    <span>&#128197; 11 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 23 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">19th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">164/8 (20)  &nbsp;|&nbsp;  165/3 (18.4)</div>
+  <div class="meta">
+    <span>&#128197; 12 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 7 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">20th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">240/4 (20)  &nbsp;|&nbsp;  222/5 (20)</div>
+  <div class="meta">
+    <span>&#128197; 12 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 18 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">21st Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  <div class="score">216/6 (20)  &nbsp;|&nbsp;  159 (19)</div>
+  <div class="meta">
+    <span>&#128197; 13 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 57 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">22nd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+  </div>
+  <div class="score">192/5 (20)  &nbsp;|&nbsp;  160/7 (20)</div>
+  <div class="meta">
+    <span>&#128197; 14 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 32 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">23rd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">146 (20)  &nbsp;|&nbsp;  149/5 (15.1)</div>
+  <div class="meta">
+    <span>&#128197; 15 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; M.Chinnaswamy Stadium, Bengaluru</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">24th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">195/6 (20)  &nbsp;|&nbsp;  198/3 (16.3)</div>
+  <div class="meta">
+    <span>&#128197; 16 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 7 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">25th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">180 (20)  &nbsp;|&nbsp;  181/5 (19.4)</div>
+  <div class="meta">
+    <span>&#128197; 17 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">26th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">175/8 (20)  &nbsp;|&nbsp;  179/4 (19.5)</div>
+  <div class="meta">
+    <span>&#128197; 18 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; M.Chinnaswamy Stadium, Bengaluru</span>
+  </div>
+  <div class="result-line">Result: <strong>Delhi Capitals won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">27th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  <div class="score">194/9 (20)  &nbsp;|&nbsp;  184/8 (20)</div>
+  <div class="meta">
+    <span>&#128197; 18 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 10 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">28th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+  </div>
+  <div class="score">155/9 (20)  &nbsp;|&nbsp;  161/6 (19.4)</div>
+  <div class="meta">
+    <span>&#128197; 19 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Result: <strong>Kolkata Knight Riders won by 4 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">29th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">254/7 (20)  &nbsp;|&nbsp;  200/5 (20)</div>
+  <div class="meta">
+    <span>&#128197; 19 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 54 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">30th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">199/5 (20)  &nbsp;|&nbsp;  100 (15.5)</div>
+  <div class="meta">
+    <span>&#128197; 20 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Mumbai Indians won by 99 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">31st Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">242/2 (20)  &nbsp;|&nbsp;  195/9 (20)</div>
+  <div class="meta">
+    <span>&#128197; 21 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 47 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">32nd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">159/6 (20)  &nbsp;|&nbsp;  119 (18)</div>
+  <div class="meta">
+    <span>&#128197; 22 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 40 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">33rd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">207/6 (20)  &nbsp;|&nbsp;  104 (19)</div>
+  <div class="meta">
+    <span>&#128197; 23 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 103 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">34th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">205/3 (20)  &nbsp;|&nbsp;  206/5 (18.5)</div>
+  <div class="meta">
+    <span>&#128197; 24 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; M.Chinnaswamy Stadium, Bengaluru</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">35th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">264/2 (20)  &nbsp;|&nbsp;  265/4 (18.5)</div>
+  <div class="meta">
+    <span>&#128197; 25 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Punjab Kings won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">36th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+  </div>
+  <div class="score">228/6 (20)  &nbsp;|&nbsp;  229/5 (18.3)</div>
+  <div class="meta">
+    <span>&#128197; 25 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Sawai Mansingh Stadium, Jaipur</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">37th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">158/7 (20)  &nbsp;|&nbsp;  162/2 (16.4)</div>
+  <div class="meta">
+    <span>&#128197; 26 Apr 2026, 03:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 8 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">38th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">155/7 (20)  &nbsp;|&nbsp;  155/8 (20)</div>
+  <div class="meta">
+    <span>&#128197; 26 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>Match tied (KKR won the Super Over)</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">39th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">75 (16.3)  &nbsp;|&nbsp;  77/1 (6.3)</div>
+  <div class="meta">
+    <span>&#128197; 27 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 9 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">40th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  <div class="score">222/4 (20)  &nbsp;|&nbsp;  228/4 (19.2)</div>
+  <div class="meta">
+    <span>&#128197; 28 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Result: <strong>Rajasthan Royals won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">41st Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+  </div>
+  <div class="score">243/5 (20)  &nbsp;|&nbsp;  249/4 (18.4)</div>
+  <div class="meta">
+    <span>&#128197; 29 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">42nd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">155 (19.2)  &nbsp;|&nbsp;  158/6 (15.5)</div>
+  <div class="meta">
+    <span>&#128197; 30 Apr 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 4 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">43rd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">225/6 (20)  &nbsp;|&nbsp;  226/3 (19.1)</div>
+  <div class="meta">
+    <span>&#128197; 01 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Sawai Mansingh Stadium, Jaipur</span>
+  </div>
+  <div class="result-line">Result: <strong>Delhi Capitals won by 7 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">44th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  <div class="score">159/7 (20)  &nbsp;|&nbsp;  160/2 (18.1)</div>
+  <div class="meta">
+    <span>&#128197; 02 May 2026, 07:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 8 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">45th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+  </div>
+  <div class="score">165 (19)  &nbsp;|&nbsp;  169/3 (18.2)</div>
+  <div class="meta">
+    <span>&#128197; 03 May 2026, 03:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Kolkata Knight Riders won by 7 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">46th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  <div class="score">163/9 (20)  &nbsp;|&nbsp;  167/6 (19.5)</div>
+  <div class="meta">
+    <span>&#128197; 03 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 4 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">47th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">228/5 (20)  &nbsp;|&nbsp;  229/4 (18.4)</div>
+  <div class="meta">
+    <span>&#128197; 04 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Result: <strong>Mumbai Indians won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">48th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  <div class="score">155/7 (20)  &nbsp;|&nbsp;  159/2 (17.3)</div>
+  <div class="meta">
+    <span>&#128197; 05 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 8 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">49th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  <div class="score">235/4 (20)  &nbsp;|&nbsp;  202/7 (20)</div>
+  <div class="meta">
+    <span>&#128197; 06 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Sunrisers Hyderabad won by 33 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">50th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">209/3 (19)  &nbsp;|&nbsp;  203/6 (19)</div>
+  <div class="meta">
+    <span>&#128197; 07 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>LSG won by 9 runs (19 Overs game due to rain, DLS Target 213)</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">51st Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+  </div>
+  <div class="score">142/8 (20)  &nbsp;|&nbsp;  147/2 (14.2)</div>
+  <div class="meta">
+    <span>&#128197; 08 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Result: <strong>Kolkata Knight Riders won by 8 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">52nd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  <div class="score">229/4 (20)  &nbsp;|&nbsp;  152 (16.3)</div>
+  <div class="meta">
+    <span>&#128197; 09 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Sawai Mansingh Stadium, Jaipur</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 77 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">53rd Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  <div class="score">203/8 (20)  &nbsp;|&nbsp;  208/5 (19.2)</div>
+  <div class="meta">
+    <span>&#128197; 10 May 2026, 03:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Result: <strong>Chennai Super Kings won by 5 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">54th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">166/7 (20)  &nbsp;|&nbsp;  167/8 (20)</div>
+  <div class="meta">
+    <span>&#128197; 10 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Shaheed Veer Narayan Singh International Stadium, Raipur</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 2 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">55th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  <div class="score">210/5 (20)  &nbsp;|&nbsp;  216/7 (19)</div>
+  <div class="meta">
+    <span>&#128197; 11 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Himachal Pradesh Cricket Association Stadium, Dharamsala</span>
+  </div>
+  <div class="result-line">Result: <strong>Delhi Capitals won by 3 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">56th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+  </div>
+  <div class="score">168/5 (20)  &nbsp;|&nbsp;  86 (14.5)</div>
+  <div class="meta">
+    <span>&#128197; 12 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Result: <strong>Gujarat Titans won by 82 runs</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">57th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  <div class="score">192/4 (20)  &nbsp;|&nbsp;  194/4 (19.1)</div>
+  <div class="meta">
+    <span>&#128197; 13 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Shaheed Veer Narayan Singh International Stadium, Raipur</span>
+  </div>
+  <div class="result-line">Result: <strong>Royal Challengers Bengaluru won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">58th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  <div class="score">200/8 (20)  &nbsp;|&nbsp;  205/4 (19.5)</div>
+  <div class="meta">
+    <span>&#128197; 14 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Himachal Pradesh Cricket Association Stadium, Dharamsala</span>
+  </div>
+  <div class="result-line">Result: <strong>Mumbai Indians won by 6 wkts</strong></div>
+</div>
+<div class="card completed">
+  <div class="card-header">
+    <span class="match-num">59th Match</span>
+    <span class="tag tag-completed">COMPLETE</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  <div class="score">187/5 (20)  &nbsp;|&nbsp;  188/3 (16.4)</div>
+  <div class="meta">
+    <span>&#128197; 15 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Result: <strong>Lucknow Super Giants won by 7 wkts</strong></div>
+</div>
+  </div>
+</div>
+
+<div id="upcoming" class="section">
+  <div class="grid">
+    
+<div class="card live">
+  <div class="card-header">
+    <span class="match-num">60th Match</span>
+    <span class="tag tag-live">TODAY</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 16 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 16, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">61st Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 17 May 2026, 03:30 PM IST</span>
+    <span>&#127960; Himachal Pradesh Cricket Association Stadium, Dharamsala</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 17, 10:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">62nd Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 17 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Arun Jaitley Stadium, Delhi</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 17, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">63rd Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 18 May 2026, 07:30 PM IST</span>
+    <span>&#127960; MA Chidambaram Stadium, Chennai</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 18, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">64th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 19 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Sawai Mansingh Stadium, Jaipur</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 19, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">65th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 20 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 20, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">66th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#1C4F9C;color:#fff">GT</span> Gujarat Titans</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#F5D300;color:#000">CSK</span> Chennai Super Kings</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 21 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 21, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">67th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#F26522;color:#fff">SRH</span> Sunrisers Hyderabad</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#c8102e;color:#FFD700">RCB</span> Royal Challengers Bengaluru</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 22 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Rajiv Gandhi International Stadium, Hyderabad</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 22, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">68th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#00A3E0;color:#fff">LSG</span> Lucknow Super Giants</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#AA0000;color:#fff">PBKS</span> Punjab Kings</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 23 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 23, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">69th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#004BA0;color:#fff">MI</span> Mumbai Indians</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#E91E8C;color:#fff">RR</span> Rajasthan Royals</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 24 May 2026, 03:30 PM IST</span>
+    <span>&#127960; Wankhede Stadium, Mumbai</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 24, 10:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">70th Match</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#3A225D;color:#FFD700">KKR</span> Kolkata Knight Riders</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#0078BC;color:#fff">DC</span> Delhi Capitals</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 24 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Eden Gardens, Kolkata</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 24, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">Qualifier 1</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 26 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Himachal Pradesh Cricket Association Stadium, Dharamsala</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 26, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">Eliminator</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 27 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 27, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">Qualifier 2</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 29 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur, New Chandigarh</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 29, 14:00 GMT</strong></div>
+</div>
+<div class="card upcoming">
+  <div class="card-header">
+    <span class="match-num">Final</span>
+    <span class="tag tag-upcoming">UPCOMING</span>
+  </div>
+  <div class="teams">
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+    <div class="vs">VS</div>
+    <div class="team"><span class="badge" style="background:#666666;color:#fff">TBC</span> TBC</div>
+  </div>
+  
+  <div class="meta">
+    <span>&#128197; 31 May 2026, 07:30 PM IST</span>
+    <span>&#127960; Narendra Modi Stadium, Ahmedabad</span>
+  </div>
+  <div class="result-line">Status: <strong>Match starts at May 31, 14:00 GMT</strong></div>
+</div>
+  </div>
+</div>
+
+<footer>Source: Cricbuzz &bull; IPL 2026 &bull; Series ID 9241</footer>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+}
+</script>
+</body>
+</html>
